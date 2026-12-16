@@ -20,19 +20,22 @@ jobs:
         shell: powershell
         run: |
           python -m venv .venv
-          .\.venv\Scripts\python.exe -m pip install --upgrade pip
-          .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-          .\.venv\Scripts\python.exe -m playwright install chromium
+          $py = "$PWD\.venv\Scripts\python.exe"
+          & $py -m pip install --upgrade pip
+          & $py -m pip install -r requirements.txt
+          & $py -m playwright install chromium
 
       - name: Run Flake8 static code analysis
         shell: powershell
         run: |
-          .\.venv\Scripts\python.exe -m flake8 app tests --max-line-length=120
+          $py = "$PWD\.venv\Scripts\python.exe"
+          & $py -m flake8 app tests --max-line-length=120
 
       - name: Run Pytest Unit and Playwright E2E Suite
         shell: powershell
         run: |
-          .\.venv\Scripts\python.exe -m pytest -v --junitxml=test-results/junit-report.xml --screenshot=only-on-failure --output=test-results/playwright-artifacts
+          $py = "$PWD\.venv\Scripts\python.exe"
+          & $py -m pytest -v --junitxml=test-results/junit-report.xml --screenshot=only-on-failure --output=test-results/playwright-artifacts
 
       - name: Build Docker image verification
         shell: powershell
