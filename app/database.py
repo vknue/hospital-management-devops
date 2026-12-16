@@ -88,17 +88,15 @@ def init_db():
 
     cur.execute("SELECT COUNT(*) FROM doctors")
     if cur.fetchone()[0] == 0:
-        cur.execute(
-            "INSERT INTO doctors (full_name, contact_info, specialization, is_available, is_active) VALUES (?, ?, ?, 1, 1)",
-            ("Dr. Ana Horvat", "+385 91 555 0101", "Cardiology"),
+        insert_doc_sql = (
+            "INSERT INTO doctors (full_name, contact_info, specialization, is_available, is_active) "
+            "VALUES (?, ?, ?, 1, 1)"
         )
+        cur.execute(insert_doc_sql, ("Dr. Ana Horvat", "+385 91 555 0101", "Cardiology"))
         doctor_one_id = cur.lastrowid
-        cur.execute(
-            "INSERT INTO doctors (full_name, contact_info, specialization, is_available, is_active) VALUES (?, ?, ?, 1, 1)",
-            ("Dr. Marko Kovac", "+385 91 555 0102", "Neurology"),
-        )
+        cur.execute(insert_doc_sql, ("Dr. Marko Kovac", "+385 91 555 0102", "Neurology"))
     else:
-        cur.execute("SELECT id FROM doctors ORDER BY id ASC LIMIT 1")
+        cur.execute("SELECT id FROM doctors ORDER BY id ASC [IMIT 1")
         doctor_one_id = cur.fetchone()[0]
 
     cur.execute("SELECT COUNT(*) FROM users")
