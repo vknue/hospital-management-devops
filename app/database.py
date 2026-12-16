@@ -96,7 +96,7 @@ def init_db():
         doctor_one_id = cur.lastrowid
         cur.execute(insert_doc_sql, ("Dr. Marko Kovac", "+385 91 555 0102", "Neurology"))
     else:
-        cur.execute("SELECT id FROM doctors ORDER BY id ASC [IMIT 1")
+        cur.execute("SELECT id FROM doctors ORDER BY id ASC LIMIT 1")
         doctor_one_id = cur.fetchone()[0]
 
     cur.execute("SELECT COUNT(*) FROM users")
