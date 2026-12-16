@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Doctor Management</h1>
+
+<form method="get" action="/doctors" style="display: flex; gap: 10px; align-items: center; max-width: 600px;">
+    <input type="text" name="specialization" placeholder="Filter by specialization..." value="{{ specialization }}" style="margin: 0;">
+    <label style="display: flex; align-items: center; gap: 6px; white-space: nowrap; margin: 0;">
+        <input type="checkbox" name="only_available" value="1" {% if only_available %}checked{% endif %} style="width: auto; margin: 0;">
+        Available only
+    </label>
+    <button type="submit">Filter</button>
+    <a href="/doctors" class="btn btn-secondary">Reset</a>
+</form>
+
+<h3>Register New Doctor</h3>
+<form method="post" action="/doctors/create" class="grid-2">
+    <div>
+        <label>Full Name</label>
+        <input type="text" name="full_name" required>
+        <label>Contact Details</label>
+        <input type="text" name="contact_info" required>
+    </div>
+    <div>
+        <label>Medical Specialization</label>
+        <input type="text" name="specialization" required>
+        <label>Availability</label>
+        <select name="is_available">
+            <option value="1">Available</option>
+            <option value="0">Unavailable</option>
+        </select>
+    </div>
+    <div><button type="submit">Register Doctor</button></div>
+</form>
+
+<h3>Hospital Doctors</h3>
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Specialization</th>
+            <th>Contact</th>
+            <th>Availability</th>
+            <th>Status</th>
+            <th>Update / Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for d in doctors %}
+        <tr>
+            <td>{{ d.id }}</td>
+            <td>{{ d.full_name }}</td>
+            <td>{{ d.specialization }}</td>
+            <td>{{ d.contact_info }}</td>
+            <td>{{ "Available" if d.is_available else "Unavailable" }}</td>
+            <td>
+                {% if d.is_active %}
+                    <span class="badge badge-active">Active</span>
+                {% else %}
+                    <span class="badge badge-inactive">Deactivated</span>
+                {% endif %}
+            </td>
+            <td>
+                <form method="post" action="/doctors/{{ d.id }}/update" style="display:inline-flex; gap: 4px; align-items: center;">
+                    <input type="text" name="contact_info" value="{{ d.contact_info }}" style="width: 130px; margin: 0;" required>
+                    <input type="text" name="specialization" value="{{ d.specialization }}" style="width: 110px; margin: 0;" required>
+                    <select name="is_available" style="width: 110px; margin: 0;">
+                        <option value="1" {% if d.is_available %}selected{% endif %}>Available</option>
+                        <option value="0" {% if not d.is_available %}selected{% endif %}>Unavailable</option>
+                    </select>
+                    <button type="submit">Save</button>
+                </form>
+                {% if d.is_active %}
+                <form method="post" action="/doctors/{{ d.id }}/deactivate" style="display:inline;">
+                    <button type="submit" class="btn-danger">Deactivate</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

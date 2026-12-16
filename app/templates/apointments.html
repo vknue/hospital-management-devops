@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Appointment Scheduling</h1>
+
+<h3>Schedule New Appointment</h3>
+<form method="post" action="/appointments/create" class="grid-2">
+    <div>
+        <label>Patient</label>
+        <select name="patient_id" id="patient_id" required>
+            {% for p in patients %}
+            <option value="{{ p.id }}">{{ p.full_name }} (DOB: {{ p.date_of_birth }})</option>
+            {% endfor %}
+        </select>
+        <label>Available Doctor</label>
+        <select name="doctor_id" id="doctor_id" required>
+            {% for d in doctors %}
+            <option value="{{ d.id }}">{{ d.full_name }} - {{ d.specialization }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label>Date</label>
+        <input type="date" name="appointment_date" id="appointment_date" required>
+        <label>Time</label>
+        <input type="time" name="appointment_time" id="appointment_time" required>
+        <label>Reason for Visit</label>
+        <input type="text" name="reason" id="reason" required>
+    </div>
+    <div><button type="submit" id="schedule-btn">Schedule Appointment</button></div>
+</form>
+
+<h3>Existing Appointments</h3>
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Patient</th>
+            <th>Doctor</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th>Update Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for a in appointments %}
+        <tr>
+            <td>{{ a.id }}</td>
+            <td>{{ a.patient_name }}</td>
+            <td>{{ a.doctor_name }} ({{ a.specialization }})</td>
+            <td>{{ a.appointment_date }}</td>
+            <td>{{ a.appointment_time }}</td>
+            <td>{{ a.reason }}</td>
+            <td><strong>{{ a.status }}</strong></td>
+            <td>
+                <form method="post" action="/appointments/{{ a.id }}/status" style="display:inline-flex; gap: 6px;">
+                    <select name="status" style="margin: 0; width: 120px;">
+                        <option value="scheduled" {% if a.status == 'scheduled' %}selected{% endif %}>scheduled</option>
+                        <option value="completed" {% if a.status == 'completed' %}selected{% endif %}>completed</option>
+                        <option value="cancelled" {% if a.status == 'cancelled' %}selected{% endif %}>cancelled</option>
+                    </select>
+                    <button type="submit">Update</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
