@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center;">
+    <h1>Doctor Workspace</h1>
+    <a href="/doctor/export-csv" class="btn" id="export-csv-btn">Export Medical Records (CSV)</a>
+</div>
+
+<h3>My Assigned Appointments</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Appt ID</th>
+            <th>Patient</th>
+            <th>DOB</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Reason</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for a in appointments %}
+        <tr>
+            <td>{{ a.id }}</td>
+            <td>{{ a.patient_name }}</td>
+            <td>{{ a.date_of_birth }}</td>
+            <td>{{ a.appointment_date }}</td>
+            <td>{{ a.appointment_time }}</td>
+            <td>{{ a.reason }}</td>
+            <td>{{ a.status }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Record Patient Visit & Diagnosis</h3>
+<form method="post" action="/doctor/records/create" class="grid-2">
+    <div>
+        <label>Patient (from your appointments)</label>
+        <select name="patient_id" id="record_patient_id" required>
+            {% for p in patients %}
+            <option value="{{ p.id }}">{{ p.full_name }}</option>
+            {% endfor %}
+        </select>
+        <label>Related Appointment (optional)</label>
+        <select name="appointment_id">
+            <option value="">-- Select Appointment --</option>
+            {% for a in appointments %}
+            <option value="{{ a.id }}">#{{ a.id }} - {{ a.patient_name }} ({{ a.appointment_date }})</option>
+            {% endfor %}
+        </select>
+        <label>Visit Date</label>
+        <input type="date" name="visit_date" id="visit_date" required>
+    </div>
+    <div>
+        <label>Diagnosis</label>
+        <input type="text" name="diagnosis" id="diagnosis" required>
+        <label>Consultation Outcome Notes</label>
+        <textarea name="notes" id="notes" rows="4" required></textarea>
+    </div>
+    <div><button type="submit" id="save-record-btn">Save Medical Record</button></div>
+</form>
+
+<h3>Patient Medical History</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Record ID</th>
+            <th>Visit Date</th>
+            <th>Patient</th>
+            <th>Doctor</th>
+            <th>Diagnosis</th>
+            <th>Consultation Notes</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in records %}
+        <tr>
+            <td>{{ r.id }}</td>
+            <td>{{ r.visit_date }}</td>
+            <td>{{ r.patient_name }}</td>
+            <td>{{ r.doctor_name }}</td>
+            <td>{{ r.diagnosis }}</td>
+            <td>{{ r.notes }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
