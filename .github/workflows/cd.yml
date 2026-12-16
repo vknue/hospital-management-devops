@@ -1,0 +1,80 @@
+name: CD - Build, Publish to GHCR & Prototype Deploy
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - "v*.*.*"
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  publish-and-deploy:
+    runs-on: self-hosted
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set lowercase image name and tags
+        id: meta
+        shell: pwsh
+        run: |
+          $repoLower = "${{ env.IMAGE_NAME }}".ToLower()
+          $shortSha = "${{ github.sha }}".Substring(0, 7)
+          "image_lower=$repoLower" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "short_sha=$shortSha" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          if ("${{ github.ref }}".StartsWith("refs/tags/")) {
+            $verTag = "${{ github.ref_name }}"
+            "sem_tag=$verTag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          } else {
+            "sem_tag=v1.0.0" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          }
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image to GHCR
+        shell: pwsh
+        run: |
+          $img = "${{ env.REGISTRY }}/${{ steps.meta.outputs.image_lower }}"
+          $shaTag = "${img}:sha-${{ steps.meta.outputs.short_sha }}"
+          $semTag = "${img}:${{ steps.meta.outputs.sem_tag }}"
+          $latestTag = "${img}:latest"
+          docker build -t $shaTag -t $semTag -t $latestTag .
+          docker push $shaTag
+          docker push $semTag
+          docker push $latestTag
+
+      - name: Prototype Deployment & Health Verification
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path deploy-artifacts | Out-Null
+          $img = "${{ env.REGISTRY }}/${{ steps.meta.outputs.image_lower }}:latest"
+          docker rm -f hms-prototype 2>$null
+          docker run -d --name hms-prototype --restart unless-stopped -p 8085:8000 $img
+          Start-Sleep -Seconds 5
+          $health = Invoke-RestMethod -Uri "http://127.0.0.1:8085/health"
+          if ($health.status -ne "healthy") {
+            throw "Prototype health check failed"
+          }
+          docker ps --filter "name=hms-prototype" | Out-File -FilePath deploy-artifacts/container-status.txt
+          docker logs hms-prototype | Out-File -FilePath deploy-artifacts/prototype-app.log
+          docker rm -f hms-prototype
+
+      - name: Upload Delivery & Deployment Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cd-deployment-logs
+          path: |
+            deploy-artifacts/
