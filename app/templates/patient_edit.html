@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Edit Patient #{{ patient.id }}</h1>
+<form method="post" action="/patients/{{ patient.id }}/edit" style="max-width: 500px;">
+    <label>Full Name</label>
+    <input type="text" name="full_name" value="{{ patient.full_name }}" required>
+    <label>Date of Birth</label>
+    <input type="date" name="date_of_birth" value="{{ patient.date_of_birth }}" required>
+    <label>Contact Information</label>
+    <input type="text" name="contact_info" value="{{ patient.contact_info }}" required>
+    <label>Address</label>
+    <input type="text" name="address" value="{{ patient.address }}" required>
+    <button type="submit">Save Changes</button>
+    <a href="/patients" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

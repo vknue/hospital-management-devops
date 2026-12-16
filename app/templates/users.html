@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>System User Management</h1>
+<h3>Create Staff User</h3>
+<form method="post" action="/users/create" class="grid-2">
+    <div>
+        <label>Username</label>
+        <input type="text" name="username" required>
+        <label>Password</label>
+        <input type="password" name="password" required>
+    </div>
+    <div>
+        <label>Full Name</label>
+        <input type="text" name="full_name" required>
+        <label>Role</label>
+        <select name="role" required>
+            <option value="receptionist">Receptionist</option>
+            <option value="doctor">Doctor</option>
+            <option value="admin">Administrator</option>
+        </select>
+        <label>Linked Doctor Profile (for Doctor role)</label>
+        <select name="doctor_id">
+            <option value="">-- None --</option>
+            {% for d in doctors %}
+            <option value="{{ d.id }}">{{ d.full_name }} ({{ d.specialization }})</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div><button type="submit">Create User</button></div>
+</form>
+
+<h3>Existing Users</h3>
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Full Name</th>
+            <th>Role</th>
+            <th>Linked Doctor ID</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in users %}
+        <tr>
+            <td>{{ u.id }}</td>
+            <td>{{ u.username }}</td>
+            <td>{{ u.full_name }}</td>
+            <td>{{ u.role }}</td>
+            <td>{{ u.doctor_id or "-" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

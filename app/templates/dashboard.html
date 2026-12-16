@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Hospital Dashboard</h1>
+<p>Welcome, <strong>{{ user.full_name }}</strong>. Role: <strong>{{ user.role | upper }}</strong></p>
+<div class="grid-2">
+    <div style="border: 1px solid #d1d5db; padding: 16px; border-radius: 6px;">
+        <h3>Quick Navigation</h3>
+        <ul>
+            {% if user.role in ['receptionist', 'admin'] %}
+                <li><a href="/patients">Manage Patients (Register, Search, Edit, Deactivate)</a></li>
+                <li><a href="/appointments">Manage Appointments (Schedule, Status, Conflict Check)</a></li>
+            {% endif %}
+            {% if user.role == 'admin' %}
+                <li><a href="/doctors">Manage Doctors & Specializations</a></li>
+                <li><a href="/users">Manage System Users</a></li>
+            {% endif %}
+            {% if user.role == 'doctor' %}
+                <li><a href="/doctor/workspace">View My Appointments, Record Diagnoses & Export CSV</a></li>
+            {% endif %}
+        </ul>
+    </div>
+    <div style="border: 1px solid #d1d5db; padding: 16px; border-radius: 6px;">
+        <h3>System Summary</h3>
+        <p>Active Patients: <strong>{{ stats.active_patients }}</strong></p>
+        <p>Available Doctors: <strong>{{ stats.available_doctors }}</strong></p>
+        <p>Scheduled Appointments: <strong>{{ stats.scheduled_appointments }}</strong></p>
+    </div>
+</div>
+{% endblock %}

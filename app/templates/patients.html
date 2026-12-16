@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Patient Management</h1>
+<form method="get" action="/patients" style="display: flex; gap: 10px; align-items: center; max-width: 500px;">
+    <input type="text" name="q" placeholder="Search patient by name or contact..." value="{{ query }}" style="margin: 0;">
+    <button type="submit">Search</button>
+    {% if query %}<a href="/patients" class="btn btn-secondary">Clear</a>{% endif %}
+</form>
+
+<h3>Register New Patient</h3>
+<form method="post" action="/patients/create" class="grid-2">
+    <div>
+        <label>Full Name</label>
+        <input type="text" name="full_name" required>
+        <label>Date of Birth</label>
+        <input type="date" name="date_of_birth" required>
+    </div>
+    <div>
+        <label>Contact Information</label>
+        <input type="text" name="contact_info" required>
+        <label>Address</label>
+        <input type="text" name="address" required>
+    </div>
+    <div><button type="submit" id="create-patient-btn">Register Patient</button></div>
+</form>
+
+<h3>Registered Patients</h3>
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Full Name</th>
+            <th>Date of Birth</th>
+            <th>Contact</th>
+            <th>Address</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in patients %}
+        <tr>
+            <td>{{ p.id }}</td>
+            <td>{{ p.full_name }}</td>
+            <td>{{ p.date_of_birth }}</td>
+            <td>{{ p.contact_info }}</td>
+            <td>{{ p.address }}</td>
+            <td>
+                {% if p.is_active %}
+                    <span class="badge badge-active">Active</span>
+                {% else %}
+                    <span class="badge badge-inactive">Deactivated</span>
+                {% endif %}
+            </td>
+            <td>
+                <a href="/patients/{{ p.id }}/edit" class="btn">Edit</a>
+                {% if p.is_active %}
+                <form method="post" action="/patients/{{ p.id }}/deactivate" style="display:inline;">
+                    <button type="submit" class="btn-danger">Deactivate</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
